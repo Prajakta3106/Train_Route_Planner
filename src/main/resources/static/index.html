@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Railway Route Planner</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+    <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyAH6u9HB9b13PCbfKlHWwF1cigm_Ijpx5I&callback=initMap" async defer></script>
+</head>
+<body>
+    <div class="irctc-header">
+        <h1>INDIAN RAILWAYS</h1>
+        <p>Safety | Security | Punctuality</p>
+    </div>
+
+    <main class="irctc-main">
+        <div class="irctc-wrapper">
+            <nav id="main-nav" style="display: none;">
+                <button class="nav-btn active" onclick="switchTab('plan')">PLAN JOURNEY</button>
+                <button class="nav-btn" onclick="switchTab('cancel')">CANCEL TICKET</button>
+                <button class="nav-btn logout-btn" onclick="logout()">LOGOUT</button>
+            </nav>
+            <div class="irctc-content-area">
+                <section id="auth-section" class="irctc-content active">
+            <h2 id="auth-title">Login</h2>
+            <form id="auth-form">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" required placeholder="Enter username">
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" required placeholder="Enter password">
+                </div>
+                <button type="submit" class="btn primary-btn" id="auth-submit-btn">Login</button>
+            </form>
+            <p style="text-align: center; margin-top: 15px; font-size: 0.9rem;">
+                <a href="#" id="toggle-auth" style="color: var(--primary-color); text-decoration: none;">Don't have an account? Register here</a>
+            </p>
+            <div id="auth-message" class="error-msg"></div>
+        </section>
+
+                <section id="plan-section" class="irctc-content hidden">
+            <h2>Plan Your Journey</h2>
+            <form id="search-form">
+                <div class="form-group">
+                    <label for="source">Source Station</label>
+                    <select id="source" required>
+                        <option value="" disabled selected>Select Source</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="destination">Destination Station</label>
+                    <select id="destination" required>
+                        <option value="" disabled selected>Select Destination</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="routeType">Route Preference</label>
+                    <select id="routeType" required>
+                        <option value="Shortest Distance">Shortest Distance</option>
+                        <option value="Least Stations">Least Stations</option>
+                        <option value="Cheapest Fare">Cheapest Fare</option>
+                    </select>
+                </div>
+                
+                <button type="submit" class="btn primary-btn">Search Trains</button>
+            </form>
+            <div id="error-message" class="error-msg"></div>
+        </section>
+
+                <section id="results-section" class="irctc-content hidden">
+            <h2>Journey Summary</h2>
+            <div id="summary-cards"></div>
+            
+            <div id="map" class="map-container hidden"></div>
+
+            <h3>Available Legs</h3>
+            <div id="legs-container"></div>
+        </section>
+
+                <section id="booking-section" class="irctc-content hidden">
+            <h2>Book Ticket</h2>
+            <form id="booking-form">
+                <div class="form-group">
+                    <label for="passengerName">Passenger Name</label>
+                    <input type="text" id="passengerName" required placeholder="John Doe">
+                </div>
+                <div class="form-group">
+                    <label for="category">Category (Concession)</label>
+                    <select id="category" required>
+                        <option value="NORMAL">Normal</option>
+                        <option value="DISABILITY">Disability (50% Off)</option>
+                        <option value="PASS">Railway Pass (100% Off)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="trainClass">Train Class</label>
+                    <select id="trainClass" required>
+                        <option value="EA">Anubhuti class (EA)</option>
+                        <option value="1A">AC first class (1A)</option>
+                        <option value="EV">Vistadome AC (EV)</option>
+                        <option value="EC">Exec. Chair Car (EC)</option>
+                        <option value="2A">AC 2 tier (2A)</option>
+                        <option value="FC">First Class (FC)</option>
+                        <option value="3A">AC 3 Tier (3A)</option>
+                        <option value="3E">AC 3 Economy (3E)</option>
+                        <option value="VC">Vistadome Chair Car (VC)</option>
+                        <option value="CC">AC Chair Car (CC)</option>
+                        <option value="SL">Sleeper (SL)</option>
+                        <option value="VS">Vistadome Non AC (VS)</option>
+                        <option value="2S">Second Sitting (2S)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="journeyDate">Journey Date</label>
+                    <input type="date" id="journeyDate" required>
+                </div>
+                <input type="hidden" id="selectedTrainId">
+                <button type="submit" class="btn primary-btn">Confirm Booking</button>
+            </form>
+        </section>
+
+                <section id="ticket-section" class="irctc-content hidden">
+            <h2>Booking Confirmed!</h2>
+            <div id="ticket-card" class="ticket-card">
+                <!-- Ticket details injected here -->
+            </div>
+            <button class="btn secondary-btn" onclick="resetApp()">Book Another</button>
+        </section>
+
+                <section id="cancel-section" class="irctc-content hidden">
+            <h2>Cancel Ticket</h2>
+            <form id="cancel-form">
+                <div class="form-group">
+                    <label for="pnrInput">Enter PNR</label>
+                    <input type="text" id="pnrInput" required placeholder="E.g. A1B2C3D4">
+                </div>
+                <button type="submit" class="btn danger-btn">Cancel Ticket</button>
+            </form>
+            <div id="cancel-message" class="error-msg"></div>
+        </section>
+            </div>
+        </div>
+    </main>
+    <script src="/js/app.js"></script>
+</body>
+</html>

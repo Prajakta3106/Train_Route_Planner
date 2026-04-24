@@ -1,0 +1,28 @@
+target/
+maven/
+# Maven build output
+target/
+*.jar
+*.war
+*.class
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+*.project
+*.classpath
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Maven wrapper (optional)
+.mvn/
+mvn
+mvnw
+mvnw.cmd
+src/main/resources/static/images/
